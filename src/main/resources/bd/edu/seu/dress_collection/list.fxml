@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane prefHeight="440.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/24.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="bd.edu.seu.dress_collection.ListController">
+    <children>
+        <Label layoutX="222.0" layoutY="14.0" text="Dress Collection" textFill="#890787" underline="true">
+            <font>
+                <Font name="System Bold Italic" size="19.0" />
+            </font>
+        </Label>
+        <TextField fx:id="searchField" layoutX="9.0" layoutY="49.0" prefHeight="26.0" prefWidth="576.0" promptText="Type and enter to search" />
+        <TableView fx:id="tableField" layoutX="8.0" layoutY="83.0" prefHeight="144.0" prefWidth="583.0">
+            <columns>
+                <TableColumn fx:id="nameC" prefWidth="84.00006103515625" text="Name" />
+                <TableColumn fx:id="typeC" prefWidth="67.99993896484375" text="Type" />
+                <TableColumn fx:id="colorC" prefWidth="68.0" text="Color" />
+                <TableColumn fx:id="priceC" prefWidth="81.60003662109375" text="Price" />
+                <TableColumn fx:id="purchaseC" prefWidth="95.199951171875" text="Last Purchase" />
+                <TableColumn fx:id="quantityC" prefWidth="100.0" text="Quantity" />
+                <TableColumn fx:id="boostedC" prefWidth="91.20001220703125" text="Boosted" />
+            </columns>
+        </TableView>
+        <Button layoutX="526.0" layoutY="16.0" mnemonicParsing="false" onAction="#backEvent" text="Back" />
+        <Label layoutX="68.0" layoutY="234.0" prefHeight="18.0" prefWidth="427.0" text="Selected Dress Information / Last Enteried Product Information(Default)">
+            <font>
+                <Font name="System Bold" size="12.0" />
+            </font>
+        </Label>
+        <Label layoutX="8.0" layoutY="252.0" text="Dress Name:" />
+        <Label fx:id="nameLabel" layoutX="87.0" layoutY="252.0" prefHeight="18.0" prefWidth="98.0" />
+        <Label layoutX="11.0" layoutY="278.0" text="Dress Type:" />
+        <Label fx:id="typeLabel" layoutX="87.0" layoutY="278.0" prefHeight="18.0" prefWidth="98.0" />
+        <Label layoutX="9.0" layoutY="305.0" prefHeight="18.0" prefWidth="80.0" text="Available SIze:" />
+        <Label fx:id="sizeLabel" layoutX="95.0" layoutY="305.0" prefHeight="18.0" prefWidth="98.0" />
+        <Label layoutX="8.0" layoutY="326.0" prefHeight="18.0" prefWidth="80.0" text="Dress color:" />
+        <Label fx:id="colorLabel" layoutX="75.0" layoutY="326.0" prefHeight="18.0" prefWidth="98.0" />
+        <Label layoutX="13.0" layoutY="352.0" prefHeight="18.0" prefWidth="41.0" text="Price">
+            <font>
+                <Font name="System Bold" size="12.0" />
+            </font>
+        </Label>
+        <Label fx:id="priceLabel" layoutX="48.0" layoutY="352.0" prefHeight="18.0" prefWidth="174.0">
+            <font>
+                <Font name="System Bold" size="12.0" />
+            </font>
+        </Label>
+        <Label layoutX="13.0" layoutY="370.0" text="Dress Details:" />
+        <Label fx:id="detailsLabel" layoutX="91.0" layoutY="369.0" prefHeight="18.0" prefWidth="86.0" />
+        <Label layoutX="13.0" layoutY="395.0" text="Last Purchase Date:" />
+        <Label fx:id="avilablequantityLabel" layoutX="15.0" layoutY="417.0" text="Available Quantity:" />
+        <Separator layoutX="290.0" layoutY="261.0" orientation="VERTICAL" prefHeight="162.0" prefWidth="1.0" />
+        <Label layoutX="306.0" layoutY="261.0" text="Discount Code:" />
+        <Label fx:id="codeLabel" layoutX="396.0" layoutY="261.0" prefHeight="18.0" prefWidth="98.0" />
+        <Button layoutX="508.0" layoutY="257.0" mnemonicParsing="false" onAction="#showEvent" text="Show" />
+        <Label layoutX="306.0" layoutY="287.0" text="Targated Customer:" />
+        <Label fx:id="customerLabel" layoutX="420.0" layoutY="287.0" prefHeight="18.0" prefWidth="98.0" />
+        <Label layoutX="306.0" layoutY="314.0" text="Facebook Boosting:" />
+        <Label fx:id="boostingLabel" layoutX="432.0" layoutY="313.0" prefHeight="18.0" prefWidth="98.0" />
+        <ImageView fx:id="dressImage" fitHeight="68.0" fitWidth="105.0" layoutX="361.0" layoutY="336.0" pickOnBounds="true" preserveRatio="true" />
+        <Button layoutX="346.0" layoutY="412.0" mnemonicParsing="false" onAction="#editEvent" text="Edit" />
+        <Button fx:id="deleteButton" layoutX="414.0" layoutY="413.0" mnemonicParsing="false" onAction="#deleteEvent" text="Delete" />
+      <Label fx:id="dateLabel" layoutX="124.0" layoutY="394.0" prefHeight="18.0" prefWidth="86.0" />
+      <Label fx:id="quantityLabel" layoutX="124.0" layoutY="416.0" prefHeight="18.0" prefWidth="86.0" />
+    </children>
+</AnchorPane>

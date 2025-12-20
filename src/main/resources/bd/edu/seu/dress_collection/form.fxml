@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ChoiceBox?>
+<?import javafx.scene.control.ColorPicker?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.RadioButton?>
+<?import javafx.scene.control.Slider?>
+<?import javafx.scene.control.Spinner?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane prefHeight="440.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/24.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="bd.edu.seu.dress_collection.FormController">
+   <children>
+      <Label layoutX="216.0" layoutY="14.0" text="Dress Collection" textFill="#b730b7" underline="true">
+         <font>
+            <Font name="System Bold Italic" size="20.0" />
+         </font>
+      </Label>
+      <Label layoutX="14.0" layoutY="35.0" prefHeight="18.0" prefWidth="102.0" text="Dress Name" />
+      <TextField fx:id="nameField" layoutX="14.0" layoutY="53.0" />
+      <Label fx:id="nameLabel" layoutX="19.0" layoutY="85.0" prefHeight="18.0" prefWidth="150.0" />
+      <Label layoutX="14.0" layoutY="103.0" prefHeight="18.0" prefWidth="102.0" text="Dress Type" />
+      <ChoiceBox fx:id="typeField" layoutX="14.0" layoutY="121.0" prefWidth="150.0" />
+      <Label fx:id="typeLabel" layoutX="14.0" layoutY="147.0" prefHeight="18.0" prefWidth="150.0" />
+      <Label layoutX="14.0" layoutY="165.0" prefHeight="18.0" prefWidth="102.0" text="Available Size" />
+      <ComboBox fx:id="sizeField" layoutX="14.0" layoutY="183.0" prefWidth="150.0" />
+      <Label fx:id="sizeLabel" layoutX="14.0" layoutY="209.0" prefHeight="18.0" prefWidth="150.0" />
+      <Label layoutX="14.0" layoutY="227.0" prefHeight="18.0" prefWidth="140.0" text="Dress Color(White/Black" />
+      <ColorPicker fx:id="colorField" layoutX="9.0" layoutY="245.0" />
+      <Label fx:id="colorLabel" layoutX="9.0" layoutY="271.0" prefHeight="18.0" prefWidth="194.0" />
+      <Label layoutX="14.0" layoutY="289.0" prefHeight="18.0" prefWidth="102.0" text="Price (500-5000)" />
+      <Slider fx:id="priceField" layoutX="14.0" layoutY="314.0" max="5000.0" min="400.0" />
+      <Label fx:id="priceLabel" layoutX="9.0" layoutY="328.0" prefHeight="18.0" prefWidth="150.0" />
+      <Label layoutX="14.0" layoutY="346.0" prefHeight="18.0" prefWidth="102.0" text="Dress Details" />
+      <TextArea fx:id="detailsField" layoutX="9.0" layoutY="365.0" prefHeight="30.0" prefWidth="200.0" />
+      <Label fx:id="detailsLabel" layoutX="14.0" layoutY="407.0" prefHeight="18.0" prefWidth="150.0" />
+      <Button layoutX="229.0" layoutY="404.0" mnemonicParsing="false" onAction="#saveEvent" text="Save" />
+      <Label layoutX="375.0" layoutY="103.0" prefHeight="18.0" prefWidth="150.0" text="Availabe Quantity (0-500)" />
+      <DatePicker fx:id="dateField" layoutX="372.0" layoutY="53.0" />
+      <Label fx:id="dressLabel" layoutX="375.0" layoutY="85.0" prefHeight="18.0" prefWidth="150.0" />
+      <Label layoutX="372.0" layoutY="26.0" prefHeight="18.0" prefWidth="102.0" text="Last Purchase Date" />
+      <Spinner fx:id="quantityField" layoutX="375.0" layoutY="121.0" />
+      <Label fx:id="quantityLabel" layoutX="374.0" layoutY="147.0" prefHeight="18.0" prefWidth="215.0" />
+      <Label layoutX="375.0" layoutY="165.0" prefHeight="18.0" prefWidth="150.0" text="Discount Code" />
+      <PasswordField fx:id="codeField" layoutX="375.0" layoutY="183.0" />
+      <Label fx:id="codeLabel" layoutX="375.0" layoutY="209.0" prefHeight="18.0" prefWidth="150.0" />
+      <Label layoutX="375.0" layoutY="227.0" prefHeight="18.0" prefWidth="150.0" text="Targeted Customer" />
+      <RadioButton layoutX="375.0" layoutY="249.0" mnemonicParsing="false" text="Male">
+         <toggleGroup>
+            <ToggleGroup fx:id="customerToggle" />
+         </toggleGroup>
+      </RadioButton>
+      <RadioButton layoutX="432.0" layoutY="249.0" mnemonicParsing="false" text="Female" toggleGroup="$customerToggle" />
+      <CheckBox fx:id="boostingField" layoutX="379.0" layoutY="289.0" mnemonicParsing="false" text="Enable Facebook Boosting" />
+      <Label fx:id="customerLabel" layoutX="375.0" layoutY="271.0" prefHeight="18.0" prefWidth="200.0" />
+      <Label layoutX="379.0" layoutY="312.0" text="Upload Picture" />
+      <ImageView fx:id="uploadField" fitHeight="69.0" fitWidth="125.0" layoutX="460.0" layoutY="315.0" pickOnBounds="true" preserveRatio="true" />
+      <Button layoutX="479.0" layoutY="389.0" mnemonicParsing="false" onAction="#uploadEvent" text="Upload" />
+      <Label fx:id="uploadLabel" layoutX="429.0" layoutY="416.0" prefHeight="18.0" prefWidth="150.0" />
+      <Button layoutX="534.0" layoutY="14.0" mnemonicParsing="false" onAction="#showEvent" text="Show List" />
+   </children>
+</AnchorPane>

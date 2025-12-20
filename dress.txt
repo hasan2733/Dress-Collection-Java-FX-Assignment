@@ -1,0 +1,11 @@
+Cap,Cap,Medium,Black,1674.5222929936306,Cap,2025-09-02,11,Seu420,Male,true,G:\cap.jpg
+Shirt,Shirt,Large,Black,2582.8025477707006,My Shirt,2025-09-01,5,SEU 420,Male,true,file:/G:/Shirt1.jpg
+Hoddie,Hoddie,Medium,Black,2289.808917197452,My Hoddie,2025-09-01,1,SEU50,Male,true,file:/G:/hoddie.jpeg
+.jpeg
+Cap,Cap,Large,Black,2963.6942675159235,Our Cap,2025-09-01,13,CSE420,Female,true,file:/G:/cap.jpg
+Sweater,Sweater,Large,Black,3344.585987261147,My Sweater,2025-09-02,2,FFF22,Female,true,file:/G:/sweater.jpeg
+Cap,Cap,Medium,Black,3608.28025477707,Cap cap,2025-09-01,1,vvv22,Male,true,file:/G:/cap.jpg
+Shari,Shari,Medium,White,1850.3184713375797,jamdani shari,2025-09-02,5,MSG123,Female,true,file:/G:/Shari.jpeg
+Hoddie,Hoddie,Medium,Black,1454.7770770492068,Seu Hoddie,2025-09-01,5,SEU720,Male,true,file:/G:/hoddie.jpeg
+Cap,Cap,Small,Black,3491.082802547771,our cap,2025-09-01,1,abcd,Male,true,file:/G:/cap.jpg
+aesfa,Sweater,Small,White,2143.312101910828,asfas,2025-09-09,1,asf,Male,true,file:/G:/Shari.jpeg
