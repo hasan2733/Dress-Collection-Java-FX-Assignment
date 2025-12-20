@@ -59,9 +59,11 @@ The application consists of **two main scenes**:
 ---
 
 ## 🖼️ Screenshots
-![Dress Entry Scene](<img width="589" height="595" alt="image" src="https://github.com/user-attachments/assets/4646bcba-5eae-4278-ab6c-64f20ec425db" />
+![Dress Entry Scene](<img width="589" height="595" alt="1" src="https://github.com/user-attachments/assets/9a2c02cb-95b4-4669-aaa5-9e1c9db08633" />
+
 )  
-![Dress List Scene](<img width="591" height="597" alt="image" src="https://github.com/user-attachments/assets/2413d261-d2d6-4a6a-8064-dea32d3acc64" />
+![Dress List Scene](<img width="591" height="597" alt="2" src="https://github.com/user-attachments/assets/1d020ef6-1d66-4732-b0d4-9490d255a09c" />
+>
 )
 
 ---
