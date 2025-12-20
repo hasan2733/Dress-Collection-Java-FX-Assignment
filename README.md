@@ -80,16 +80,16 @@ The application consists of **two main scenes**:
    ```bash
    git clone https://github.com/your-username/dress-collection-javafx.git
    Import into your IDE (IntelliJ/Eclipse/NetBeans).
+2. Import into your IDE (IntelliJ/Eclipse/NetBeans).
+3. Configure MySQL database:
 
-2. Configure MySQL database:
+   - Create a database named dressdb.
 
-3. Create a database named dressdb.
+   - Import the provided SQL schema.
 
-4. Import the provided SQL schema.
+   - Update DB credentials in DBConnection.java.
 
-5. Update DB credentials in DBConnection.java.
-
-6. Run the application:
+4. Run the application:
 
  ```bash
  mvn javafx:run
