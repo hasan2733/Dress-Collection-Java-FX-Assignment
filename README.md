@@ -10,7 +10,6 @@
 [![JavaFX](https://img.shields.io/badge/JavaFX-17.0.6-2563EB)](https://openjfx.io/)
 [![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)](https://www.mysql.com/)
 [![Maven](https://img.shields.io/badge/Maven-build-C71A36?logo=apachemaven&logoColor=white)](https://maven.apache.org/)
-[![Build](https://github.com/hasan2733/Dress-Collection-Java-FX-Assignment/actions/workflows/build.yml/badge.svg)](https://github.com/hasan2733/Dress-Collection-Java-FX-Assignment/actions/workflows/build.yml)
 
 [Download](#-download) · [Features](#-features) · [Run from source](#-run-from-source) · [MySQL setup](#-mysql-setup-optional) · [How it works](#-how-it-works)
 
