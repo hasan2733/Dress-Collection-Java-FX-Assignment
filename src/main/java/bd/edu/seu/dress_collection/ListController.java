@@ -6,333 +6,331 @@ import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.scene.control.*;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.stage.FileChooser;
 
 import java.io.File;
 import java.io.IOException;
-import java.io.RandomAccessFile;
 import java.net.URL;
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.Date;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.ResourceBundle;
-import java.util.stream.Collectors;
 
-public class ListController implements Initializable , Drs {
+/**
+ * Controller for the dress list scene ({@code list.fxml}).
+ *
+ * <p>Loads from MySQL when credentials are configured and the table has
+ * rows, otherwise from {@code dress.txt}, so the app always shows data.
+ * Search filters live as you type; selecting a row shows its details with
+ * the discount code masked until <b>Show</b> is pressed; quantity below 10
+ * is highlighted red; Delete removes the selected dress after confirmation.</p>
+ */
+public class ListController implements Initializable, Drs {
 
-    @FXML
-    private Label avilablequantityLabel;
+    @FXML private Label avilablequantityLabel;
+    @FXML private TableColumn<Dress, Boolean> boostedC;
+    @FXML private Label boostingLabel;
+    @FXML private Label codeLabel;
+    @FXML private TableColumn<Dress, String> colorC;
+    @FXML private Label colorLabel;
+    @FXML private Label customerLabel;
+    @FXML private Label dateLabel;
+    @FXML private Label detailsLabel;
+    @FXML private ImageView dressImage;
+    @FXML private TableColumn<Dress, String> nameC;
+    @FXML private Label nameLabel;
+    @FXML private TableColumn<Dress, Number> priceC;
+    @FXML private Label priceLabel;
+    @FXML private TableColumn<Dress, String> purchaseC;
+    @FXML private TableColumn<Dress, Number> quantityC;
+    @FXML private Label quantityLabel;
+    @FXML private TextField searchField;
+    @FXML private Label sizeLabel;
+    @FXML private Button deleteButton;
+    @FXML private TableView<Dress> tableField;
+    @FXML private TableColumn<Dress, String> typeC;
+    @FXML private Label typeLabel;
+    @FXML private Label statusLabel;
+    @FXML private Label statsLabel;
 
-    @FXML
-    private TableColumn<Dress, Boolean> boostedC;
+    private final ObservableList<Dress> observableList = FXCollections.observableArrayList();
+    private FilteredList<Dress> filteredList;
+    private boolean loadedFromDatabase;
 
-    @FXML
-    private Label boostingLabel;
+    @Override
+    public void initialize(URL url, ResourceBundle resourceBundle) {
+        loadData();
 
-    @FXML
-    private Label codeLabel;
+        nameC.setCellValueFactory(c -> new SimpleStringProperty(text(c.getValue().getName())));
+        typeC.setCellValueFactory(c -> new SimpleStringProperty(text(c.getValue().getType())));
+        colorC.setCellValueFactory(c -> new SimpleStringProperty(text(c.getValue().getColor())));
+        priceC.setCellValueFactory(c -> new SimpleDoubleProperty(c.getValue().getPrice()));
+        purchaseC.setCellValueFactory(c -> new SimpleStringProperty(text(c.getValue().getPurchaseDate())));
+        quantityC.setCellValueFactory(c -> new SimpleIntegerProperty(c.getValue().getQuantity()));
+        boostedC.setCellValueFactory(c -> new SimpleBooleanProperty(c.getValue().isBoosted()));
 
-    @FXML
-    private TableColumn<Dress, String> colorC;
+        filteredList = new FilteredList<>(observableList, d -> true);
+        tableField.setItems(filteredList);
+        tableField.setPlaceholder(new Label("No dresses yet — go Back and save one."));
 
-    @FXML
-    private Label colorLabel;
+        tableField.getSelectionModel().selectedItemProperty().addListener((obs, old, val) -> {
+            if (val != null) {
+                showDetails(val);
+            }
+            deleteButton.setDisable(val == null);
+        });
 
-    @FXML
-    private Label customerLabel;
+        searchField.textProperty().addListener((obs, old, val) -> {
+            String search = val == null ? "" : val.toLowerCase(Locale.ROOT).trim();
+            filteredList.setPredicate(d -> search.isEmpty()
+                    || contains(d.getName(), search)
+                    || contains(d.getType(), search)
+                    || contains(d.getColor(), search)
+                    || contains(d.getSize(), search)
+                    || contains(d.getCustomer(), search)
+                    || contains(d.getDetails(), search));
+            updateStatus();
+        });
 
-    @FXML
-    private Label dateLabel;
+        if (!observableList.isEmpty()) {
+            // Assignment behaviour: last entered product shown by default.
+            tableField.getSelectionModel().select(observableList.get(observableList.size() - 1));
+        }
+        deleteButton.setDisable(tableField.getSelectionModel().getSelectedItem() == null);
+        updateStatus();
+        lambda();
+    }
 
-    @FXML
-    private Label detailsLabel;
+    /** Database first (when configured and non-empty), file as the fallback. */
+    private void loadData() {
+        observableList.clear();
+        loadedFromDatabase = loadDataFromDB();
+        if (!loadedFromDatabase || observableList.isEmpty()) {
+            loadedFromDatabase = false;
+            observableList.setAll(DressFileStore.loadAll());
+        }
+    }
 
-    @FXML
-    private ImageView dressImage;
-
-    @FXML
-    private TableColumn<Dress, String> nameC;
-
-    @FXML
-    private Label nameLabel;
-
-    @FXML
-    private TableColumn<Dress, Number> priceC;
-
-    @FXML
-    private Label priceLabel;
-
-    @FXML
-    private TableColumn<Dress, String> purchaseC;
-
-    @FXML
-    private TableColumn<Dress,Number> quantityC;
-
-    @FXML
-    private Label quantityLabel;
-
-    @FXML
-    private TextField searchField;
-
-    @FXML
-    private Label sizeLabel;
-
-    @FXML
-    private Button deleteButton;
-
-    @FXML
-    private TableView<Dress> tableField;
-
-    @FXML
-    private TableColumn<Dress, String> typeC;
-
-    @FXML
-    private Label typeLabel;
-
-    ObservableList<Dress> observableList = FXCollections.observableArrayList();
-    ObservableList<Dress> filteredList = FXCollections.observableArrayList();
+    private boolean loadDataFromDB() {
+        Connection conn = ConnectionSingleton.getConnection();
+        if (conn == null) {
+            return false;
+        }
+        String sql = "SELECT name,type,size,color,price,details,purchase_date,quantity,"
+                + "discount_code,customer_type,boosted,image_path FROM dress ORDER BY id";
+        try (Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+            while (rs.next()) {
+                Date date = rs.getDate("purchase_date");
+                observableList.add(new Dress(
+                        rs.getString("name"), rs.getString("type"), rs.getString("size"),
+                        rs.getString("color"), rs.getDouble("price"), rs.getString("details"),
+                        date == null ? "" : date.toString(), rs.getInt("quantity"),
+                        rs.getString("discount_code"), rs.getString("customer_type"),
+                        rs.getBoolean("boosted"), rs.getString("image_path")));
+            }
+            return true;
+        } catch (SQLException e) {
+            System.err.println("Database load failed, using dress.txt: " + e.getMessage());
+            observableList.clear();
+            return false;
+        }
+    }
 
     @FXML
     public void backEvent(ActionEvent event) {
-      HelloApplication.changeScene("form.fxml");
+        HelloApplication.changeScene("form.fxml");
     }
 
     @FXML
     public void deleteEvent(ActionEvent event) {
+        Dress selected = tableField.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            return;
+        }
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
+                "Delete \"" + selected.getName() + "\" from the collection?",
+                ButtonType.YES, ButtonType.NO);
+        confirm.setTitle("Delete dress");
+        confirm.setHeaderText(null);
+        Optional<ButtonType> answer = confirm.showAndWait();
+        if (answer.isEmpty() || answer.get() != ButtonType.YES) {
+            return;
+        }
 
+        boolean removedFromDb = deleteFromDatabase(selected.getDiscount());
+        boolean removedFromFile = false;
+        try {
+            removedFromFile = DressFileStore.deleteByDiscountCode(selected.getDiscount());
+        } catch (IOException e) {
+            System.err.println("File delete failed: " + e.getMessage());
+        }
+        if (removedFromDb || removedFromFile || !loadedFromDatabase) {
+            observableList.remove(selected);
+            clearDetails();
+            updateStatus();
+            lambda();
+        }
+    }
+
+    private boolean deleteFromDatabase(String discountCode) {
+        Connection conn = ConnectionSingleton.getConnection();
+        if (conn == null) {
+            return false;
+        }
+        try (PreparedStatement ps =
+                     conn.prepareStatement("DELETE FROM dress WHERE discount_code = ?")) {
+            ps.setString(1, discountCode);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.err.println("Database delete failed: " + e.getMessage());
+            return false;
+        }
     }
 
     @FXML
     public void editEvent(ActionEvent event) {
+        Dress selected = tableField.getSelectionModel().getSelectedItem();
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("Info");
+        alert.setTitle("Edit");
         alert.setHeaderText(null);
-        alert.setContentText("Feature is coming soon !");
+        alert.setContentText(selected == null
+                ? "Select a dress first. Editing is coming soon — for now, "
+                        + "delete the row and save it again with the new values."
+                : "Editing \"" + selected.getName() + "\" is coming soon — for now, "
+                        + "delete the row and save it again with the new values.");
         alert.showAndWait();
     }
 
     @FXML
     public void showEvent(ActionEvent event) {
-      Dress selected = tableField.getSelectionModel().getSelectedItem();
-      if (selected != null)
-      {
-          codeLabel.setText(selected.getDiscount());
-          codeLabel.setStyle("-fx-text-fill: black");
-      }
-      else
-      {
-          codeLabel.setText("must select a row");
-          codeLabel.setStyle("-fx-text-fill: red");
-      }
-    }
-
-
-    @Override
-    public void initialize(URL url, ResourceBundle resourceBundle) {
-
-        deleteButton.setDisable(true);
-        //loadData();
-        loadDataFromDB();
-        nameC.setCellValueFactory(c-> new SimpleStringProperty(c.getValue().getName()));
-        typeC.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getType()));
-        colorC.setCellValueFactory(c-> new SimpleStringProperty(c.getValue().getColor()));
-        priceC.setCellValueFactory(c-> new SimpleDoubleProperty(c.getValue().getPrice()));
-        purchaseC.setCellValueFactory(c->new SimpleStringProperty(c.getValue().getPurchaseDate()));
-        quantityC.setCellValueFactory(c->new SimpleIntegerProperty(c.getValue().getQuantity()));
-        boostedC.setCellValueFactory(c-> new SimpleBooleanProperty(c.getValue().isBoosted()));
-
-        tableField.setItems(observableList);
-
-        if(!observableList.isEmpty())
-        {
-            showDetails(observableList.get(observableList.size()-1));
-        }
-
-        tableField.getSelectionModel().selectedItemProperty().addListener((obs,old,val)->{
-            if(val!=null)
-                showDetails(val);
-        });
-
-        searchField.textProperty().addListener((obs,old,val)->{
-            String search = val.toLowerCase().trim();
-            if(search.isEmpty())
-            {
-                tableField.setItems(observableList);
-            }
-            else
-            {
-                filteredList.clear();
-                for(Dress d: observableList)
-                {
-                    if(d.getName().toLowerCase().contains(search) ||
-                     d.getType().toLowerCase().contains(search) ||
-                      d.getColor().toLowerCase().contains(search)
-                    || d.getCustomer().toLowerCase().contains(search))
-                    {
-                        filteredList.add(d);
-                    }
-                }
-                tableField.setItems(filteredList);
-            }
-        });
-
-        lambda();
-    }
-
-    public void lambda(){
-        List<Dress> hoodies = observableList.stream().filter(d-> d.getType().equalsIgnoreCase("Hoodeie")).collect(Collectors.toList());
-        System.out.println("Hoodie items : " + hoodies.size());
-
-        OptionalDouble avgHoodie = observableList.stream().filter(d->d.getType().equalsIgnoreCase("Hoodie")).mapToDouble(Dress :: getPrice).average();
-        avgHoodie.ifPresent(a -> System.out.printf("%.2f",a));
-
-        int totalQty = observableList.stream().mapToInt(Dress::getQuantity).sum();
-        System.out.println("Total available quantity " + totalQty);
-
-        List<Dress> sorted = observableList.stream().sorted(Comparator.comparingDouble(Dress::getPrice).reversed()).limit(3).collect(Collectors.toList());
-        System.out.println("Top 3 by price : ");
-        sorted.forEach(d-> System.out.printf(" %s  - %.2f \n",d.getName(),d.getPrice()));
-
-        List<Dress> expensive = observableList.stream().filter(d->d.getPrice() > 1000).collect(Collectors.toList());
-        System.out.println("Price > 1000 count : "+ expensive.size());
-    }
-
-//    public void loadData()
-//    {
-//        observableList.clear();
-//        try {
-//            RandomAccessFile raf = new RandomAccessFile("dress.txt","r");
-//            String line;
-//            while ((line = raf.readLine()) != null)
-//            {
-//                String[] parts = line.split(",");
-//                if(parts.length < 12 )
-//                {
-//                    System.out.println("Invalid Line Skip" + line);
-//                    continue;
-//                }
-//                String name = parts[0];
-//                String type = parts[1];
-//                String size = parts[2];
-//                String color = parts[3];
-//                double price = Double.parseDouble(parts[4]);
-//                String details = parts[5];
-//                String date = parts[6];
-//                int quantity = Integer.parseInt(parts[7]);
-//                String discount = parts[8];
-//                String customer = parts[9];
-//                boolean boosted = Boolean.parseBoolean(parts[10]);
-//                String imagePath = parts[11];
-//
-//                Dress d = new Dress(name,type,size,color,price,details,date,quantity,discount,customer,boosted,imagePath);
-//                observableList.add(d);
-//            }
-//            raf.close();
-//        }
-//        catch (IOException e)
-//        {
-//            e.printStackTrace();
-//        }
-//    }
-
-    private void loadDataFromDB() {
-        observableList.clear();
-
-
-        String sql = "SELECT * FROM dress";
-
-        try  {
-            Connection conn = ConnectionSingleton.getConnection();
-            Statement stmt = conn.createStatement();
-            ResultSet rs = stmt.executeQuery(sql);
-
-            while (rs.next()) {
-
-                String name       = rs.getString("name");
-                String type       = rs.getString("type");
-                String size       = rs.getString("size");
-                String color      = rs.getString("color");
-                double price      = rs.getDouble("price");
-                String details    = rs.getString("details");
-                String date       = rs.getDate("purchase_date").toString();
-                int quantity      = rs.getInt("quantity");
-                String discount   = rs.getString("discount_code");
-                String customer   = rs.getString("customer_type");
-                boolean boosted   = rs.getBoolean("boosted");
-                String imagePath  = rs.getString("image_path");
-
-                Dress d = new Dress(
-                        name, type, size, color, price, details,
-                        date, quantity, discount, customer, boosted, imagePath
-                );
-                observableList.add(d);
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
+        Dress selected = tableField.getSelectionModel().getSelectedItem();
+        if (selected != null) {
+            codeLabel.setText(text(selected.getDiscount()));
+            codeLabel.setStyle("-fx-text-fill: #2e7d32; -fx-font-weight: bold;");
+        } else {
+            codeLabel.setText("Select a row first");
+            codeLabel.setStyle("-fx-text-fill: #b3261e;");
         }
     }
 
-
-    public void showDetails(Dress d)
-    {
-        nameLabel.setText(d.getName());
-        typeLabel.setText(d.getType());
-        sizeLabel.setText(d.getSize());
-        codeLabel.setText(d.getColor());
-        priceLabel.setText(String.format("%.2f",d.getPrice()) + " BDT");
-        detailsLabel.setText(d.getDetails());
-        dateLabel.setText(d.getPurchaseDate());
+    public void showDetails(Dress d) {
+        nameLabel.setText(text(d.getName()));
+        typeLabel.setText(text(d.getType()));
+        sizeLabel.setText(text(d.getSize()));
+        colorLabel.setText(text(d.getColor()));
+        priceLabel.setText(String.format("%.2f BDT", d.getPrice()));
+        detailsLabel.setText(text(d.getDetails()));
+        dateLabel.setText(text(d.getPurchaseDate()));
         quantityLabel.setText(String.valueOf(d.getQuantity()));
         codeLabel.setText("*********");
-        codeLabel.setStyle("-fx-text-fill: black");
-        colorLabel.setText(d.getColor());
-        customerLabel.setText(d.getCustomer());
+        codeLabel.setStyle("-fx-text-fill: #44403c;");
+        customerLabel.setText(text(d.getCustomer()));
         boostingLabel.setText(d.isBoosted() ? "Enabled" : "Disabled");
 
-        if (d.getQuantity() < 10)
-        {
-            quantityLabel.setStyle("-fx-text-fill: red");
-            avilablequantityLabel.setStyle("-fx-text-fill: red");
+        String stockStyle = d.isLowStock()
+                ? "-fx-text-fill: #b3261e; -fx-font-weight: bold;"
+                : "-fx-text-fill: #2e7d32; -fx-font-weight: bold;";
+        quantityLabel.setStyle(stockStyle);
+        avilablequantityLabel.setStyle(stockStyle);
+
+        dressImage.setImage(loadImage(d.getImagePath()));
+    }
+
+    private void clearDetails() {
+        for (Label label : new Label[]{nameLabel, typeLabel, sizeLabel, colorLabel, priceLabel,
+                detailsLabel, dateLabel, quantityLabel, codeLabel, customerLabel, boostingLabel}) {
+            label.setText("");
         }
-        else
-        {
-            quantityLabel.setStyle("-fx-text-fill: black");
-            avilablequantityLabel.setStyle("-fx-text-fill: black");
+        dressImage.setImage(null);
+    }
+
+    /** Accepts a file URI, a Windows path, or a plain relative path. */
+    private Image loadImage(String imagePath) {
+        if (imagePath == null || imagePath.isBlank()) {
+            return null;
         }
-
-        String imagePath = d.getImagePath();
-
-        System.out.println("Image Path " + imagePath);
-
-        if(imagePath == null || imagePath.isEmpty())
-        {
-            dressImage.setImage(null);
-            return;
+        try {
+            if (imagePath.startsWith("file:")) {
+                return new Image(imagePath);
+            }
+            File file = new File(imagePath);
+            return file.exists() ? new Image(file.toURI().toString()) : null;
+        } catch (RuntimeException e) {
+            System.err.println("Image not loadable: " + imagePath);
+            return null;
         }
-        if(imagePath.startsWith("file:/"))
-        {
-            imagePath = imagePath.substring(5);
+    }
+
+    private void updateStatus() {
+        if (statusLabel != null) {
+            statusLabel.setText(filteredList.size() + " of " + observableList.size()
+                    + " dresses · source: " + (loadedFromDatabase ? "MySQL database" : "dress.txt"));
         }
+    }
 
+    /** Stream-API summary from the original assignment, now also shown in the UI. */
+    @Override
+    public void lambda() {
+        List<Dress> hoodies = observableList.stream()
+                .filter(d -> isHoodie(d.getType()))
+                .toList();
+        OptionalDouble avgHoodie = hoodies.stream().mapToDouble(Dress::getPrice).average();
+        int totalQty = observableList.stream().mapToInt(Dress::getQuantity).sum();
+        List<Dress> top3 = observableList.stream()
+                .sorted(Comparator.comparingDouble(Dress::getPrice).reversed())
+                .limit(3)
+                .toList();
+        long expensive = observableList.stream().filter(d -> d.getPrice() > 1000).count();
+        long lowStock = observableList.stream().filter(Dress::isLowStock).count();
 
+        System.out.println("Hoodie items: " + hoodies.size());
+        avgHoodie.ifPresent(a -> System.out.printf("Average hoodie price: %.2f BDT%n", a));
+        System.out.println("Total available quantity: " + totalQty);
+        System.out.println("Top 3 by price:");
+        top3.forEach(d -> System.out.printf(" %s - %.2f%n", d.getName(), d.getPrice()));
+        System.out.println("Price > 1000 count: " + expensive);
 
-        File file = new File(imagePath);
-
-        if(file.exists())
-        {
-            dressImage.setImage(new Image(file.toURI().toString()));
+        if (statsLabel != null) {
+            statsLabel.setText("Total stock: " + totalQty
+                    + " · Hoodies: " + hoodies.size()
+                    + (avgHoodie.isPresent()
+                            ? String.format(" (avg %.0f BDT)", avgHoodie.getAsDouble()) : "")
+                    + " · Above 1000 BDT: " + expensive
+                    + " · Low stock (<10): " + lowStock);
         }
-        else
-        {
-            dressImage.setImage(null);
-            System.out.println("Image not Found at: " + imagePath);
-        }
+    }
+
+    /** Legacy rows may still spell the type "Hoddie". */
+    private boolean isHoodie(String type) {
+        return type != null && (type.equalsIgnoreCase("Hoodie") || type.equalsIgnoreCase("Hoddie"));
+    }
+
+    private boolean contains(String value, String search) {
+        return value != null && value.toLowerCase(Locale.ROOT).contains(search);
+    }
+
+    private String text(String value) {
+        return value == null ? "" : value;
     }
 }

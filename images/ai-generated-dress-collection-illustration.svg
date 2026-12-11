@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600" role="img" aria-label="AI-generated illustration of the Dress Collection Manager app">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff7ed"/>
+      <stop offset="1" stop-color="#fdf2f8"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#a21caf"/>
+      <stop offset="1" stop-color="#db2777"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="600" fill="url(#bg)"/>
+  <!-- App window -->
+  <rect x="90" y="60" width="780" height="470" rx="18" fill="#ffffff" stroke="#f5d0fe" stroke-width="2"/>
+  <rect x="90" y="60" width="780" height="54" rx="18" fill="#4a044e"/>
+  <circle cx="122" cy="87" r="8" fill="#f472b6"/>
+  <circle cx="150" cy="87" r="8" fill="#fbbf24"/>
+  <circle cx="178" cy="87" r="8" fill="#34d399"/>
+  <text x="480" y="96" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#ffffff">Dress Collection</text>
+  <!-- Search -->
+  <rect x="130" y="134" width="700" height="40" rx="10" fill="#fdf4ff" stroke="#f5d0fe"/>
+  <text x="150" y="160" font-family="Segoe UI, Arial, sans-serif" font-size="17" fill="#a8a29e">Search by name, type, colour…</text>
+  <!-- Table header -->
+  <rect x="130" y="192" width="700" height="38" rx="8" fill="#fae8ff"/>
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#701a75">
+    <text x="150" y="217">Name</text>
+    <text x="370" y="217">Type</text>
+    <text x="500" y="217">Price</text>
+    <text x="640" y="217">Quantity</text>
+  </g>
+  <!-- Rows -->
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="16" fill="#292524">
+    <rect x="130" y="238" width="700" height="38" rx="8" fill="#f5d0fe" opacity="0.55"/>
+    <text x="150" y="263">Jamdani Shari</text><text x="370" y="263">Shari</text>
+    <text x="500" y="263">1850 BDT</text><text x="640" y="263" fill="#b3261e" font-weight="700">5 · low stock</text>
+    <text x="150" y="301">SEU Hoodie</text><text x="370" y="301">Hoodie</text>
+    <text x="500" y="301">1455 BDT</text><text x="640" y="301">5</text>
+    <text x="150" y="339">Classic Cap</text><text x="370" y="339">Cap</text>
+    <text x="500" y="339">1675 BDT</text><text x="640" y="339" fill="#2e7d32" font-weight="700">11</text>
+  </g>
+  <!-- Detail card -->
+  <rect x="130" y="372" width="430" height="128" rx="12" fill="#ffffff" stroke="#f5d0fe" stroke-width="2"/>
+  <text x="152" y="404" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#86198f">Selected Dress</text>
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#44403c">
+    <text x="152" y="434">Discount Code: *********  [ Show ]</text>
+    <text x="152" y="462">Customer: Female · Boosting: Enabled</text>
+  </g>
+  <!-- Dress glyph -->
+  <g transform="translate(660 380)">
+    <path d="M60 0 L86 34 L74 58 L108 118 L12 118 L46 58 L34 34 Z" fill="url(#accent)"/>
+    <circle cx="60" cy="-8" r="10" fill="none" stroke="#86198f" stroke-width="5"/>
+  </g>
+  <rect x="640" y="512" width="190" height="0" fill="none"/>
+  <text x="480" y="572" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-style="italic" fill="#78716c">AI-generated illustration — not a real screenshot</text>
+</svg>

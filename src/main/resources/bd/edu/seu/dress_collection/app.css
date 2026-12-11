@@ -1,0 +1,152 @@
+/* Dress Collection Manager — plum / rose / cream theme */
+.root {
+    -fx-font-family: "Segoe UI", "Noto Sans", sans-serif;
+    -fx-font-size: 13px;
+    -fx-background-color: linear-gradient(to bottom right, #fff7ed, #fdf2f8);
+    -fx-text-fill: #292524;
+}
+
+.title {
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #86198f;
+}
+
+.subtitle {
+    -fx-font-size: 13px;
+    -fx-text-fill: #78716c;
+}
+
+.card {
+    -fx-background-color: rgba(255, 255, 255, 0.92);
+    -fx-background-radius: 14;
+    -fx-border-color: #f5d0fe;
+    -fx-border-radius: 14;
+    -fx-padding: 16;
+    -fx-effect: dropshadow(gaussian, rgba(134, 25, 143, 0.14), 12, 0, 0, 3);
+}
+
+.field-label {
+    -fx-font-weight: bold;
+    -fx-text-fill: #44403c;
+}
+
+.error-label {
+    -fx-font-size: 11px;
+    -fx-text-fill: #b3261e;
+}
+
+.price-value {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #86198f;
+}
+
+.text-field, .text-area, .choice-box, .combo-box, .date-picker, .spinner {
+    -fx-background-radius: 8;
+    -fx-border-color: #e7e5e4;
+    -fx-border-radius: 8;
+}
+
+.text-field:focused, .text-area:focused, .choice-box:focused,
+.combo-box:focused, .date-picker:focused, .spinner:focused {
+    -fx-border-color: #c026d3;
+}
+
+.button {
+    -fx-background-radius: 9;
+    -fx-padding: 7 16 7 16;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.button-primary {
+    -fx-background-color: linear-gradient(to right, #a21caf, #db2777);
+    -fx-text-fill: white;
+}
+
+.button-primary:hover {
+    -fx-background-color: linear-gradient(to right, #86198f, #be185d);
+}
+
+.button-ghost {
+    -fx-background-color: white;
+    -fx-text-fill: #86198f;
+    -fx-border-color: #f0abfc;
+    -fx-border-radius: 9;
+}
+
+.button-ghost:hover {
+    -fx-background-color: #fdf4ff;
+}
+
+.button-danger {
+    -fx-background-color: #fef2f2;
+    -fx-text-fill: #b3261e;
+    -fx-border-color: #fecaca;
+    -fx-border-radius: 9;
+}
+
+.button-danger:hover {
+    -fx-background-color: #fee2e2;
+}
+
+.button:disabled {
+    -fx-opacity: 0.45;
+}
+
+.table-view {
+    -fx-background-radius: 10;
+    -fx-border-color: #f5d0fe;
+    -fx-border-radius: 10;
+}
+
+.table-view .column-header {
+    -fx-background-color: #fae8ff;
+}
+
+.table-view .column-header .label {
+    -fx-font-weight: bold;
+    -fx-text-fill: #701a75;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: #f5d0fe;
+    -fx-text-fill: #4a044e;
+}
+
+.detail-name {
+    -fx-font-weight: bold;
+    -fx-text-fill: #78716c;
+}
+
+.detail-value {
+    -fx-text-fill: #292524;
+}
+
+.section-heading {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #86198f;
+}
+
+.status-label {
+    -fx-font-size: 12px;
+    -fx-text-fill: #78716c;
+}
+
+.image-frame {
+    -fx-background-color: #fdf4ff;
+    -fx-background-radius: 10;
+    -fx-border-color: #f5d0fe;
+    -fx-border-radius: 10;
+    -fx-padding: 6;
+}
+
+.slider .track {
+    -fx-background-color: #f5d0fe;
+}
+
+.slider .thumb {
+    -fx-background-color: #c026d3;
+}

@@ -1,356 +1,308 @@
 package bd.edu.seu.dress_collection;
 
 import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.scene.control.*;
+import javafx.scene.control.Alert;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.ChoiceBox;
+import javafx.scene.control.ColorPicker;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.DatePicker;
+import javafx.scene.control.Label;
+import javafx.scene.control.PasswordField;
+import javafx.scene.control.RadioButton;
+import javafx.scene.control.Slider;
+import javafx.scene.control.Spinner;
+import javafx.scene.control.SpinnerValueFactory;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
+import javafx.scene.control.ToggleGroup;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.paint.Color;
 import javafx.stage.FileChooser;
 
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.io.RandomAccessFile;
 import java.net.URL;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ResourceBundle;
 
-
-
+/**
+ * Controller for the dress entry form ({@code form.fxml}).
+ *
+ * <p>Validation rules from the original assignment are preserved: every field
+ * is required, colour must be black or white, price is 500–5000 BDT, details
+ * are at most 50 characters, the purchase date cannot be in the future,
+ * quantity is 0–500, and the discount code must be unique. A valid dress is
+ * always appended to {@code dress.txt} and, when MySQL credentials are
+ * configured, also inserted into the database.</p>
+ */
 public class FormController implements Initializable {
-    @FXML
-    private ComboBox<String> sizeField;
 
-    @FXML
-    private CheckBox boostingField;
-
-    @FXML
-    private PasswordField codeField;
-
-    @FXML
-    private Label codeLabel;
-
-    @FXML
-    private ColorPicker colorField;
-
-    @FXML
-    private Label colorLabel;
-
-    @FXML
-    private Label customerLabel;
-
-    @FXML
-    private ToggleGroup customerToggle;
-
-    @FXML
-    private DatePicker dateField;
-
-    @FXML
-    private TextArea detailsField;
-
-    @FXML
-    private Label detailsLabel;
-
-    @FXML
-    private Label dressLabel;
-
-    @FXML
-    private TextField nameField;
-
-    @FXML
-    private Label nameLabel;
-
-    @FXML
-    private Slider priceField;
-
-    @FXML
-    private Label priceLabel;
-
-    @FXML
-    private Spinner<Integer> quantityField;
-
-    @FXML
-    private Label quantityLabel;
-
-    @FXML
-    private Label sizeLabel;
-
-    @FXML
-    private ChoiceBox<String> typeField;
-
-    @FXML
-    private Label typeLabel;
-
-    @FXML
-    private ImageView uploadField;
-
-    @FXML
-    private Label uploadLabel;
+    @FXML private ComboBox<String> sizeField;
+    @FXML private CheckBox boostingField;
+    @FXML private PasswordField codeField;
+    @FXML private Label codeLabel;
+    @FXML private ColorPicker colorField;
+    @FXML private Label colorLabel;
+    @FXML private Label customerLabel;
+    @FXML private ToggleGroup customerToggle;
+    @FXML private DatePicker dateField;
+    @FXML private TextArea detailsField;
+    @FXML private Label detailsLabel;
+    @FXML private Label dressLabel;
+    @FXML private TextField nameField;
+    @FXML private Label nameLabel;
+    @FXML private Slider priceField;
+    @FXML private Label priceLabel;
+    @FXML private Label priceValueLabel;
+    @FXML private Spinner<Integer> quantityField;
+    @FXML private Label quantityLabel;
+    @FXML private Label sizeLabel;
+    @FXML private ChoiceBox<String> typeField;
+    @FXML private Label typeLabel;
+    @FXML private ImageView uploadField;
+    @FXML private Label uploadLabel;
 
     private String imagePath = "";
 
+    @Override
+    public void initialize(URL url, ResourceBundle resourceBundle) {
+        typeField.setItems(FXCollections.observableArrayList(
+                "Hoodie", "Sweater", "Cap", "Shirt", "Pant", "Shari"));
+        sizeField.setItems(FXCollections.observableArrayList("Small", "Medium", "Large"));
+
+        SpinnerValueFactory<Integer> valueFactory =
+                new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 500, 1);
+        quantityField.setValueFactory(valueFactory);
+        quantityField.setEditable(true);
+
+        priceField.setMin(500);
+        priceField.setMax(5000);
+        priceField.setValue(1500);
+        updatePriceLabel(priceField.getValue());
+        priceField.valueProperty().addListener((obs, old, val) -> updatePriceLabel(val.doubleValue()));
+
+        dateField.setValue(LocalDate.now());
+    }
+
+    private void updatePriceLabel(double price) {
+        if (priceValueLabel != null) {
+            priceValueLabel.setText(String.format("%.0f BDT", price));
+        }
+    }
+
     @FXML
     public void saveEvent(ActionEvent event) {
+        clearErrors();
+
         String name = nameField.getText().trim();
         String type = typeField.getValue();
         String size = sizeField.getValue();
-        String color = "";
-        if(colorField.getValue() != null)
-        {
-            int r = (int) (colorField.getValue().getRed()*255);
-            int g = (int) (colorField.getValue().getGreen()*255);
-            int b = (int) (colorField.getValue().getBlue()*255);
-            color = String.format("#%02X%02X%02X",r,g,b);
-        }
-        double price = priceField.getValue();
+        String color = readColor();
+        double price = Math.round(priceField.getValue());
         String details = detailsField.getText().trim();
-
         LocalDate selectedDate = dateField.getValue();
-        String date = "";
-        if(selectedDate!=null)
-        {
-            date = selectedDate.toString();
-        }
-        int quantity = quantityField.getValue();
+        int quantity = quantityField.getValue() == null ? 0 : quantityField.getValue();
         String discount = codeField.getText().trim();
         RadioButton rb = (RadioButton) customerToggle.getSelectedToggle();
-        String customer ="" ;
-        if(rb!=null)
-        {
-            customer = rb.getText();
-        }
+        String customer = rb == null ? "" : rb.getText();
         boolean boosted = boostingField.isSelected();
-
-        if(uploadField.getImage()!=null)
-        {
+        if (uploadField.getImage() != null && uploadField.getImage().getUrl() != null) {
             imagePath = uploadField.getImage().getUrl();
         }
 
         boolean valid = true;
-
-        if(name.isEmpty())
-        {
-            nameLabel.setText("Dress name is required.");
-            nameLabel.setStyle("-fx-text-fill: red;");
-            valid = false;
+        if (name.isEmpty()) {
+            valid = error(nameLabel, "Dress name is required.");
+        } else if (!DressFileStore.isFieldSafe(name)) {
+            valid = error(nameLabel, "Name cannot contain a comma.");
         }
-        if(type == null)
-        {
-            typeLabel.setText("Dress type is required.");
-            typeLabel.setStyle("-fx-text-fill: red;");
-            valid = false;
+        if (type == null) {
+            valid = error(typeLabel, "Dress type is required.");
         }
-        if(size == null)
-        {
-            sizeLabel.setText("Available size is required.");
-            sizeLabel.setStyle("-fx-text-fill: red;");
-            valid = false;
+        if (size == null) {
+            valid = error(sizeLabel, "Available size is required.");
         }
-        if(color.isEmpty())
-        {
-            colorLabel.setText("Dress color is required.");
-            colorLabel.setStyle("-fx-text-fill: red;");
-            valid = false;
+        if (color.isEmpty()) {
+            valid = error(colorLabel, "Colour must be black or white.");
         }
-        else
-        {
-            if(color.equalsIgnoreCase("#000000") || color.equalsIgnoreCase("#FFFFFF"))
-            {
-                if(color.charAt(1) == '0')
-                {
-                    color = "Black";
-                }
-                else
-                {
-                    color = "White";
-                }
-            }
-            else
-            {
-                colorLabel.setText("Color must be black and white");
-                colorLabel.setStyle("-fx-text-fill: red;");
-                valid = false;
-            }
+        if (price < 500) {
+            valid = error(priceLabel, "Price can't be less than 500 BDT.");
         }
-        if(price<500)
-        {
-            priceLabel.setText("Price can't be less than 500. ");
-            priceLabel.setStyle("-fx-text-fill: red;");
-            valid = false;
+        if (details.length() > 50) {
+            valid = error(detailsLabel, "Only 50 characters are allowed.");
+        } else if (!DressFileStore.isFieldSafe(details)) {
+            valid = error(detailsLabel, "Details cannot contain a comma.");
         }
-        if(details.length()>50)
-        {
-            detailsLabel.setText("Only 50 characters is allowed");
-            detailsLabel.setStyle("-fx-text-fill: red;");
-            valid = false;
+        if (selectedDate == null) {
+            valid = error(dressLabel, "Purchase date is required.");
+        } else if (selectedDate.isAfter(LocalDate.now())) {
+            valid = error(dressLabel, "Date can't be a future date.");
         }
-        if(date.isEmpty())
-        {
-            dressLabel.setText("Purchase date is required");
-            dressLabel.setStyle("-fx-text-fill: red;");
-            valid = false;
+        if (quantity < 0 || quantity > 500) {
+            valid = error(quantityLabel, "Quantity must be between 0 and 500.");
         }
-        else
-        {
-            LocalDate today = LocalDate.now();
-            if(selectedDate!=null)
-            {
-                if(selectedDate.isAfter(today))
-                {
-                    dressLabel.setText("Date can't be future date.");
-                    dressLabel.setStyle("-fx-text-fill: red;");
-                    valid = false;
-                }
-            }
+        if (customer.isEmpty()) {
+            valid = error(customerLabel, "Targeted customer is required.");
         }
-        if(quantity<0)
-        {
-            quantityLabel.setText("Quantity can't be less than zero");
-            quantityLabel.setStyle("-fx-text-fill: red;");
-            valid = false;
+        if (discount.isEmpty()) {
+            valid = error(codeLabel, "Discount code cannot be empty.");
+        } else if (!DressFileStore.isFieldSafe(discount)) {
+            valid = error(codeLabel, "Code cannot contain a comma.");
+        } else if (discountCodeAlreadyUsed(discount)) {
+            valid = error(codeLabel, "Same code already exists.");
         }
-
-        if(customer.isEmpty())
-        {
-            customerLabel.setText("Targeted customer is required.");
-            customerLabel.setStyle("-fx-text-fill: red;");
-            valid = false;
+        if (imagePath == null || imagePath.isEmpty()) {
+            valid = error(uploadLabel, "Picture is required!");
         }
-        if(discount.isEmpty())
-        {
-            codeLabel.setText("Discount can not be empty");
-            codeLabel.setStyle("-fx-text-fill: red;");
-            valid = false;
-        }
-        else
-        {
-            boolean exit = false;
-            try {
-                RandomAccessFile raf = new RandomAccessFile("dress.txt","r");
-                try {
-                    String line;
-                    while ((line = raf.readLine()) != null) {
-                        String[] parts = line.split(",");
-                        if (parts.length >= 12) {
-                            String existing = parts[8];
-                            if (existing.equalsIgnoreCase(discount)) {
-                                exit = true;
-                                break;
-                            }
-                        }
-                    }
-                }
-                finally {
-                    raf.close();
-                }
-            }
-            catch (IOException e)
-            {
-                e.printStackTrace();
-            }
-            if(exit)
-            {
-                codeLabel.setText("Same code already exit");
-                codeLabel.setStyle("-fx-text-fill: red;");
-                valid = false;
-            }
-        }
-        if( imagePath == null||imagePath.isEmpty())
-        {
-            uploadLabel.setText("Picture is required!");
-            uploadLabel.setStyle("-fx-text-fill: red;");
-            valid = false;
-        }
-
-        if(!valid)
-        {
+        if (!valid) {
             return;
         }
-        //if(color.charAt())
-        String record  = name + ","+type+","+size+","+color+","+price
-                +","+details+","+date+","+quantity+","+discount+","
-                +customer+","+boosted+","+imagePath+"\n";
+
+        Dress dress = new Dress(name, type, size, color, price, details,
+                selectedDate.toString(), quantity, discount, customer, boosted, imagePath);
+
+        boolean savedToFile = false;
+        boolean savedToDb = false;
         try {
-            Connection connection = ConnectionSingleton.getConnection();
-            String sql = "INSERT INTO dress(name,type,size,color,price,details,purchase_date,quantity,discount_code,customer_type,boosted,image_path) " +
-                    "VALUES (?,?,?,?,?,?,?,?,?,?,?,?)";
-            PreparedStatement preparedStatement = connection.prepareStatement(sql);
-            preparedStatement.setString(1,name);
-            preparedStatement.setString(2,type);
-            preparedStatement.setString(3,size);
-            preparedStatement.setString(4,color);
-            preparedStatement.setDouble(5,price);
-            preparedStatement.setString(6,details);
-            preparedStatement.setDate(7,java.sql.Date.valueOf(selectedDate));
-            preparedStatement.setInt(8,quantity);
-            preparedStatement.setString(9,discount);
-            preparedStatement.setString(10,customer);
-            preparedStatement.setBoolean(11,boosted);
-            preparedStatement.setString(12,imagePath);
-
-            preparedStatement.execute();
-
+            DressFileStore.append(dress);
+            savedToFile = true;
+        } catch (IOException e) {
+            System.err.println("Could not write dress.txt: " + e.getMessage());
         }
-        catch (SQLException e)
-        {
-            e.printStackTrace();
+        savedToDb = insertIntoDatabase(dress, selectedDate);
+
+        if (!savedToFile && !savedToDb) {
+            showAlert(Alert.AlertType.ERROR, "Save failed",
+                    "The dress could not be saved to the file or the database. "
+                            + "Check that the app folder is writable and try again.");
+            return;
         }
-        Alert ok = new Alert(Alert.AlertType.INFORMATION);
-        ok.setTitle("Info");
-        ok.setContentText("Dress saved successfully");
-        ok.showAndWait();
+
+        String where = savedToFile && savedToDb ? "dress.txt and the MySQL database"
+                : savedToDb ? "the MySQL database"
+                : "dress.txt" + (ConnectionSingleton.isConfigured()
+                        ? " (database insert failed — check the DB settings)" : "");
+        showAlert(Alert.AlertType.INFORMATION, "Saved",
+                "Dress saved successfully to " + where + ".");
         HelloApplication.changeScene("list.fxml");
+    }
+
+    /** @return "Black"/"White", or "" when any other colour is picked. */
+    private String readColor() {
+        Color picked = colorField.getValue();
+        if (picked == null) {
+            return "";
+        }
+        if (picked.equals(Color.BLACK)) {
+            return "Black";
+        }
+        if (picked.equals(Color.WHITE)) {
+            return "White";
+        }
+        return "";
+    }
+
+    private boolean discountCodeAlreadyUsed(String discount) {
+        if (DressFileStore.discountCodeExists(discount)) {
+            return true;
+        }
+        Connection connection = ConnectionSingleton.getConnection();
+        if (connection == null) {
+            return false;
+        }
+        String sql = "SELECT COUNT(*) FROM dress WHERE LOWER(discount_code) = LOWER(?)";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, discount);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() && rs.getInt(1) > 0;
+            }
+        } catch (SQLException e) {
+            System.err.println("Discount-code check failed: " + e.getMessage());
+            return false;
+        }
+    }
+
+    private boolean insertIntoDatabase(Dress dress, LocalDate purchaseDate) {
+        Connection connection = ConnectionSingleton.getConnection();
+        if (connection == null) {
+            return false;
+        }
+        String sql = "INSERT INTO dress(name,type,size,color,price,details,purchase_date,"
+                + "quantity,discount_code,customer_type,boosted,image_path) "
+                + "VALUES (?,?,?,?,?,?,?,?,?,?,?,?)";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, dress.getName());
+            ps.setString(2, dress.getType());
+            ps.setString(3, dress.getSize());
+            ps.setString(4, dress.getColor());
+            ps.setDouble(5, dress.getPrice());
+            ps.setString(6, dress.getDetails());
+            ps.setDate(7, java.sql.Date.valueOf(purchaseDate));
+            ps.setInt(8, dress.getQuantity());
+            ps.setString(9, dress.getDiscount());
+            ps.setString(10, dress.getCustomer());
+            ps.setBoolean(11, dress.isBoosted());
+            ps.setString(12, dress.getImagePath());
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.err.println("Database insert failed: " + e.getMessage());
+            return false;
+        }
     }
 
     @FXML
     public void showEvent(ActionEvent event) {
-      HelloApplication.changeScene("list.fxml");
+        HelloApplication.changeScene("list.fxml");
     }
 
     @FXML
     public void uploadEvent(ActionEvent event) {
-       FileChooser fileChooser = new FileChooser();
-       fileChooser.setTitle("Select Dress Picture");
-       fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(
-               "Image Files","*.png","*.jpg","*.jpeg"));
-       File slectedfile = fileChooser.showOpenDialog(HelloApplication.stage);
-
-       if(slectedfile!=null)
-       {
-           imagePath = slectedfile.getAbsolutePath();
-           uploadField.setImage(new Image(slectedfile.toURI().toString()));
-           uploadLabel.setText("");
-       }
-       else
-       {
-           uploadLabel.setText("No file selected");
-       }
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Select Dress Picture");
+        fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(
+                "Image Files", "*.png", "*.jpg", "*.jpeg", "*.gif"));
+        File selectedFile = fileChooser.showOpenDialog(HelloApplication.stage);
+        if (selectedFile != null) {
+            imagePath = selectedFile.toURI().toString();
+            uploadField.setImage(new Image(imagePath));
+            uploadLabel.setText(selectedFile.getName());
+            uploadLabel.setStyle("-fx-text-fill: #2e7d32;");
+        } else {
+            uploadLabel.setText("No file selected");
+            uploadLabel.setStyle("-fx-text-fill: #b3261e;");
+        }
     }
 
-    @Override
-    public void initialize(URL url, ResourceBundle resourceBundle) {
-        ObservableList<String> ob1 = FXCollections.observableArrayList();
-        ob1.add("Hoddie");
-        ob1.add("Sweater");
-        ob1.add("Cap");
-        ob1.add("Shirt");
-        ob1.add("Pant");
-        ob1.add("Shari");
-        typeField.setItems(ob1);
-        ObservableList<String> ob2 = FXCollections.observableArrayList();
-        ob2.add("Small");
-        ob2.add("Medium");
-        ob2.add("Large");
-        sizeField.setItems(ob2);
-        SpinnerValueFactory<Integer> valueFactory = new SpinnerValueFactory.IntegerSpinnerValueFactory(-10,500);
-        valueFactory.setValue(1);
-        quantityField.setValueFactory(valueFactory);
+    private void clearErrors() {
+        for (Label label : new Label[]{nameLabel, typeLabel, sizeLabel, colorLabel, priceLabel,
+                detailsLabel, dressLabel, quantityLabel, customerLabel, codeLabel, uploadLabel}) {
+            if (label != null) {
+                label.setText("");
+            }
+        }
+    }
+
+    /** Marks a field invalid and returns false, for chaining into {@code valid}. */
+    private boolean error(Label label, String message) {
+        label.setText(message);
+        label.setStyle("-fx-text-fill: #b3261e;");
+        return false;
+    }
+
+    private void showAlert(Alert.AlertType type, String title, String message) {
+        Alert alert = new Alert(type);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
     }
 }
