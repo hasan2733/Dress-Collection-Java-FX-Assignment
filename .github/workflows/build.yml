@@ -24,10 +24,10 @@ jobs:
           cache: maven
 
       - name: Compile and test
-        run: ./mvnw -B test
+        run: mvn -B test
 
       - name: Package downloadable app (jlink image)
-        run: ./mvnw -B javafx:jlink
+        run: mvn -B javafx:jlink
 
       - name: Bundle sample data with the app
         run: cp dress.txt target/dress-collection/dress.txt
